@@ -1,0 +1,10 @@
+{
+  "displayName": "AirWeb7",
+  "bundleId": "com.local.airweb7",
+  "version": "1.0.0",
+  "description": "Opt-in HTTPS reader and local chat for iOS 7 Safari",
+  "daemonName": "airweb7d",
+  "daemonLabel": "com.airweb7.daemon",
+  "tweakName": "AirWebTweak",
+  "runtimeDir": "/var/mobile/Library/AirWeb7"
+}

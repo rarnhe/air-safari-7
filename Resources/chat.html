@@ -1,0 +1,42 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DeepSeek · AirWeb7</title>
+<style>
+body{max-width:42em;margin:auto;padding:18px;font:17px/1.55 Helvetica;color:#163650;background:#f4f7fb}
+a{color:#1362bb}h1{font-size:25px}p{white-space:pre-wrap;word-wrap:break-word;background:white;border-radius:10px;padding:12px}
+textarea,button{box-sizing:border-box;font:inherit;border-radius:8px;border:1px solid #c5d4e2;padding:10px}textarea{width:100%}
+button{background:#1362bb;color:white}button:disabled{opacity:.5}small{display:block;margin:12px 0}
+</style>
+<a href="/">‹ AirWeb7</a><h1>DeepSeek</h1>
+<small>发送后将通过配置的 DeepSeek API 提交最近的对话，可能产生费用。记录只保存在当前页面。</small>
+<div id="log"></div><form id="form"><textarea id="question" rows="3" maxlength="4000" placeholder="输入问题或使用系统听写"></textarea>
+<button id="submitBtn">发送</button> <button id="clear" type="button">清空</button></form>
+<script>
+(function(){
+  function el(id){return document.getElementById(id);}
+  var history=[], busy=false;
+  function show(s){var p=document.createElement('p');p.textContent=s;el('log').appendChild(p);}
+  el('clear').onclick=function(){if(!busy){history=[];el('log').textContent='';}};
+  el('form').onsubmit=function(e){
+    e.preventDefault();
+    var q=el('question').value.trim();
+    if(busy||!q)return;
+    busy=true;el('submitBtn').disabled=true;el('submitBtn').textContent='等待回复…';
+    show('我 · '+q);
+    var items=history.slice(-14);items.push({role:'user',content:q});
+    while(items.length>1&&encodeURIComponent(JSON.stringify(items)).length>55000)items.splice(0,2);
+    var xhr=new XMLHttpRequest();
+    xhr.open('POST','/api/chat',true);
+    xhr.setRequestHeader('X-AirWeb-Session','__SESSION__');
+    xhr.setRequestHeader('Content-Type','application/json');
+    xhr.onreadystatechange=function(){
+      if(xhr.readyState!==4)return;
+      if(xhr.status===200){
+        history=items;history.push({role:'assistant',content:xhr.responseText});
+        show('DeepSeek · '+xhr.responseText);el('question').value='';
+      }else show('发送失败。请检查服务、API 配置和网络，重新开启服务后请刷新页面。');
+      busy=false;el('submitBtn').disabled=false;el('submitBtn').textContent='发送';
+    };
+    xhr.send(JSON.stringify(items));
+  };
+}());
+</script></html>

@@ -1,0 +1,47 @@
+name: AirWeb7
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm test
+      - name: Test native HTTP, navigation, content filtering and redirects
+        if: runner.os == 'macOS'
+        run: |
+          clang -fobjc-arc -fblocks -framework Foundation -Isrc/daemon -Isrc/tls -Isrc/shared \
+            -I"$(xcrun --show-sdk-path)/usr/include/libxml2" tests/gateway.m \
+            src/daemon/{AWURLRouter,AWHTMLRewriter,AWResourceLoader}.m -lxml2 -lz -o /tmp/gateway
+          /tmp/gateway
+  ios7:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm run build:ios7
+      - run: bash tests/packages.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AirWeb7-ios7-arm64
+          path: |
+            dist/*.ipa
+            dist/*.deb
+          if-no-files-found: error

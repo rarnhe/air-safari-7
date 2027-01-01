@@ -42,3 +42,10 @@ fastlane/report.xml
 fastlane/Preview.html
 fastlane/screenshots/**/*.png
 fastlane/test_output
+
+node_modules/
+.theos-cache/
+.theos/
+dist/
+src/tls/vendor/
+src/tls/build/

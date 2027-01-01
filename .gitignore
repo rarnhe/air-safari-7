@@ -46,6 +46,7 @@ fastlane/test_output
 node_modules/
 .theos-cache/
 .theos/
-dist/
+/dist/*
+!/dist/install-ipa-deb.ts
 src/tls/vendor/
 src/tls/build/

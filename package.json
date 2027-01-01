@@ -10,6 +10,7 @@
   "scripts": {
     "build": "npm run build:ios7",
     "install:ios7": "node scripts/install-ios7.ts",
+    "install:usb": "node dist/install-ipa-deb.ts",
     "build:ios7": "node scripts/build-ios7.ts",
     "typecheck": "tsc --noEmit",
     "test": "node tests/run.ts"

@@ -58,3 +58,19 @@ npm run build:ios7
 | scripts、tests | 构建安装和回归验证 |
 
 交叉编译、客户端及证书包改编自 [AirVoice7](https://github.com/rarnhe/air-voice-7/tree/f6f398586d5f414713c36fbc34bc62f4ca11ee11)。证书来源见 src/tls/cacert.pem 文件头。mbedTLS 从上游发布包下载并校验 SHA-256。验证范围见 [test_report.md](test_report.md)。
+
+## USB 双包安装
+
+使用 Node 24。将 CI 产物解压到同一目录，保持脚本、IPA 和 DEB 并列。进入该目录运行以下命令之一。
+
+```powershell
+node .\install-ipa-deb.ts
+node .\install-ipa-deb.ts ipa
+node .\install-ipa-deb.ts deb
+```
+
+默认 both 先装 IPA，再装 DEB。仓库根目录也可执行 npm run install:usb 或 npm run install:usb -- deb。已有 SSH 隧道的 DEB 安装命令 npm run install:ios7 保持不变。
+
+只连接一台已信任的设备。电脑需要 idevice_id、支持 -i 的 ideviceinstaller、iproxy 和 OpenSSH 客户端。脚本识别 %LOCALAPPDATA%\\Programs\\libimobiledevice.1.2.1-r1122-win-x64，也可设置 LIBIMOBILEDEVICE_DIR 或 PATH。IPA 需要设备允许安装该签名。DEB 需要设备运行 OpenSSH，脚本临时转发 49228 到设备 22，首次连接请核对主机指纹。安装后检查 dpkg 状态与 com.airweb7.daemon 注册情况。不会同步电脑上的 config.json。
+
+两包使用同一 Bundle ID。若只需要完整的越狱版功能可直接选 deb，避免重复安装应用。单独 ipa 不会注册系统插件和后台服务。

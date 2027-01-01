@@ -17,3 +17,7 @@
 - 仅在配置自己的密钥并接受费用后验证 DeepSeek 多轮聊天、超时和清空。检查密钥未出现在页面中。
 
 没有连接真机，未向真实 DeepSeek 服务发送对话，模拟上游不能代替设备网络握手或 Safari 兼容性验证。
+
+## USB 安装脚本
+
+本地 Node 24 类型检查、npm test、bash tests/install.sh 通过。模拟命令验证 ipa、deb、both 的顺序和传输内容，以及多设备、IPA 未确认、SSH 失败、缺包时停止。未连接真实 iPad，尚未验证实际签名与同一 Bundle ID 的双包安装行为。

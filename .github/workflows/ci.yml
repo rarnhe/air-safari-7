@@ -22,6 +22,8 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm run typecheck
       - run: npm test
+      - if: runner.os != 'Windows'
+        run: bash tests/install.sh
       - name: Test native HTTP, navigation, content filtering and redirects
         if: runner.os == 'macOS'
         run: |
@@ -44,4 +46,5 @@ jobs:
           path: |
             dist/*.ipa
             dist/*.deb
+            dist/install-ipa-deb.ts
           if-no-files-found: error

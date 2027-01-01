@@ -1,5 +1,6 @@
 {
-  "displayName": "AirWeb7",
+  "name": "AirWeb7",
+  "displayName": "Air Web",
   "bundleId": "com.local.airweb7",
   "version": "1.0.0",
   "description": "Opt-in HTTPS reader and local chat for iOS 7 Safari",

@@ -13,7 +13,7 @@ import json, shlex, sys
 with open(sys.argv[1], 'r', encoding='utf-8') as f:
     m = json.load(f)
 fields = {
-    'APP_NAME': m['displayName'],
+    'APP_NAME': m['name'],
     'APP_VERSION': m['version'],
     'APP_DESC': m['description'],
     'BUNDLE_ID': m['bundleId'],

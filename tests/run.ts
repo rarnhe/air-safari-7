@@ -6,6 +6,16 @@ import {execFileSync} from 'node:child_process';
 import {runInNewContext} from 'node:vm';
 
 const file = (name:string) => readFileSync(name,'utf8');
+const manifest = JSON.parse(file('app.manifest.json'));
+assert.equal(manifest.displayName, 'Air Web');
+assert.equal(manifest.bundleId, 'com.local.airweb7');
+assert.equal(manifest.daemonName, 'airweb7d');
+assert.equal(manifest.runtimeDir, '/var/mobile/Library/AirWeb7');
+const plist = readFileSync('src/Info.plist', 'utf8');
+assert.match(plist, /CFBundleDisplayName<\/key>\s*<string>Air Web<\/string>/);
+assert.match(plist, /CFBundleExecutable<\/key>\s*<string>AirWeb7<\/string>/);
+assert.match(plist, /CFBundleIdentifier<\/key>\s*<string>com\.local\.airweb7<\/string>/);
+assert.equal(manifest.name, 'AirWeb7');
 const tls=file('src/tls/AVHTTPClient.m');
 assert(tls.includes('MBEDTLS_SSL_VERIFY_REQUIRED') && tls.includes('mbedtls_ssl_set_hostname'));
 assert(tls.includes('if (!AWPublicAddress(rp->ai_addr)) continue;'));

@@ -3,7 +3,7 @@ ARCHS := arm64
 
 include $(THEOS)/makefiles/common.mk
 
-SUBPROJECTS += tls daemon tweak
+SUBPROJECTS += daemon tweak
 include $(THEOS_MAKE_PATH)/aggregate.mk
 
 APPLICATION_NAME = AirWeb7

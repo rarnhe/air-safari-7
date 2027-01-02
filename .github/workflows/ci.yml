@@ -24,13 +24,11 @@ jobs:
       - run: npm test
       - if: runner.os != 'Windows'
         run: bash tests/install.sh
-      - name: Test native HTTP, navigation, content filtering and redirects
+      - name: Test Safari routing and bypass
         if: runner.os == 'macOS'
         run: |
-          clang -fobjc-arc -fblocks -framework Foundation -Isrc/daemon -Isrc/tls -Isrc/shared \
-            -I"$(xcrun --show-sdk-path)/usr/include/libxml2" tests/gateway.m \
-            src/daemon/{AWURLRouter,AWHTMLRewriter,AWResourceLoader}.m -lxml2 -lz -o /tmp/gateway
-          /tmp/gateway
+          clang -fobjc-arc -framework Foundation -Isrc/shared -Isrc/safari tests/navigation.m src/safari/AWURLRouter.m -o /tmp/navigation
+          /tmp/navigation
   ios7:
     runs-on: ubuntu-24.04
     steps:

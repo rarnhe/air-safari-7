@@ -45,7 +45,7 @@
     hint.autoresizingMask = UIViewAutoresizingFlexibleWidth;
     hint.textAlignment = NSTextAlignmentCenter;
     hint.numberOfLines = 0;
-    hint.text = @"仅转换指定网站的公开页面。\n不支持网页登录。\n开启需要安装 DEB 并重启 Safari。";
+    hint.text = @"自动转换公开网页，局域网直连。\n不支持网页登录。\n请安装新版 Air Voice 和 Air Web，再重启 Safari。";
     [vc.view addSubview:hint];
     [self.window makeKeyAndVisible];
     int token;

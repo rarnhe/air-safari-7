@@ -1,9 +1,10 @@
 #import "AWGateway.h"
 #import <objc/runtime.h>
+#if TARGET_OS_IPHONE
 #import <substrate.h>
+#endif
 
-typedef void (*Load)(id, SEL, id);
-static Load tabLoad, webLoad;
+
 
 static id ReaderRequest(id arg) {
     if (![arg isKindOfClass:[NSURLRequest class]] || !AWEnabled()) return arg;
@@ -16,6 +17,9 @@ static id ReaderRequest(id arg) {
     return local ? [NSURLRequest requestWithURL:[NSURL URLWithString:local]] : arg;
 }
 
+#if TARGET_OS_IPHONE
+typedef void (*Load)(id, SEL, id);
+static Load tabLoad, webLoad;
 static void Tab(id obj, SEL sel, id req) { tabLoad(obj, sel, ReaderRequest(req)); }
 static void Web(id obj, SEL sel, id req) { webLoad(obj, sel, ReaderRequest(req)); }
 
@@ -38,3 +42,4 @@ void AWInstallNavigation(void) {
     BOOL web = Install(@"UIWebView", Web, &webLoad);
     NSLog(@"[AirWeb7] loadRequest hooks tab=%d web=%d", tab, web);
 }
+#endif

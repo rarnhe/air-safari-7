@@ -13,7 +13,7 @@ done
 cmp "$app/AirWeb7" "$deb/Applications/AirWeb7.app/AirWeb7"
 cmp "$app/daemon/airweb7d" "$deb/usr/local/bin/airweb7d"
 cmp "$app/daemon/AirWebTweak.dylib" "$deb/Library/MobileSubstrate/DynamicLibraries/AirWebTweak.dylib"
-cmp src/tls/cacert.pem "$deb/var/mobile/Library/AirWeb7/cacert.pem"
+test -z "$(find "$tmp" -name cacert.pem -print -quit)"
 cmp src/daemon/LaunchDaemon.plist "$deb/Library/LaunchDaemons/com.airweb7.daemon.plist"
 cmp src/tweak/TweakFilter.plist "$deb/Library/MobileSubstrate/DynamicLibraries/AirWebTweak.plist"
 sh -n "$deb/DEBIAN/postinst"

@@ -28,11 +28,6 @@ const THEOS_ASSETS: DownloadAsset[] = [
     fileName: 'linux-ios-arm64e-clang-toolchain.tar.lzma',
     url: 'https://github.com/sbingner/llvm-project/releases/download/v10.0.0-2/linux-ios-arm64e-clang-toolchain.tar.lzma'
   },
-  {
-    key: 'NEEDS_MBEDTLS',
-    fileName: 'mbedtls-3.6.8.tar.bz2',
-    url: 'https://github.com/Mbed-TLS/mbedtls/releases/download/mbedtls-3.6.8/mbedtls-3.6.8.tar.bz2'
-  }
 ];
 
 function toWslPath(winPath: string, env: NodeJS.ProcessEnv): string {
@@ -128,10 +123,6 @@ async function prestageTheosArchives(projectRoot: string): Promise<void> {
   }
 
   const cacheDir = path.join(projectRoot, '.theos-cache');
-  const mbedtlsCachePath = path.join(cacheDir, 'mbedtls-3.6.8.tar.bz2');
-  if (!fs.existsSync(mbedtlsCachePath) || fs.statSync(mbedtlsCachePath).size <= 1024) {
-    flags.add('NEEDS_MBEDTLS');
-  }
   if (flags.size === 0) return;
 
   for (const asset of THEOS_ASSETS) {

@@ -48,5 +48,3 @@ node_modules/
 .theos/
 /dist/*
 !/dist/install-ipa-deb.ts
-src/tls/vendor/
-src/tls/build/

@@ -12,21 +12,27 @@ static NSString *Tail(NSURL *url) {
     NSRange sep = [tail rangeOfCharacterFromSet:[NSCharacterSet characterSetWithCharactersInString:@"/?#"]];
     NSUInteger n = sep.location == NSNotFound ? tail.length : sep.location;
     NSString *host = [[tail substringToIndex:n] lowercaseString];
-    if (![@[@"example.com", @"www.iana.org", @"www.rfc-editor.org", @"www.w3.org",
-            @"deepseek.com", @"www.deepseek.com"] containsObject:host] ||
-        ![host isEqual:url.host.lowercaseString]) return nil;
+    if (![host isEqual:url.host.lowercaseString] || host.length > 253) return nil;
+    NSArray *labels = [host componentsSeparatedByString:@"."];
+    if (labels.count < 2 || [host hasSuffix:@".home.arpa"] ||
+        [@[@"local",@"localhost",@"lan",@"home",@"internal",@"invalid",@"test",@"onion"] containsObject:labels.lastObject]) return nil;
+    NSCharacterSet *invalid = [[NSCharacterSet characterSetWithCharactersInString:@"abcdefghijklmnopqrstuvwxyz0123456789-"] invertedSet];
+    for (NSString *label in labels) {
+        if (!label.length || label.length > 63 || [label hasPrefix:@"-"] || [label hasSuffix:@"-"] ||
+            [label rangeOfCharacterFromSet:invalid].location != NSNotFound) return nil;
+    }
+    if (![[NSCharacterSet lowercaseLetterCharacterSet] characterIsMember:[labels.lastObject characterAtIndex:0]]) return nil;
     NSString *suffix = [tail substringFromIndex:n];
     return [NSString stringWithFormat:@"%@%@%@", host, [suffix hasPrefix:@"/"] ? @"" : @"/", suffix];
 }
 
 NSString *AWRoute(NSURL *url) {
+    // Upgrade allowed plain HTTP navigations to HTTPS on the gateway.
+    if ([url.scheme.lowercaseString isEqual:@"http"]) {
+        NSURLComponents *parts = [NSURLComponents componentsWithURL:url resolvingAgainstBaseURL:YES];
+        parts.scheme = @"https";
+        url = parts.URL;
+    }
     NSString *tail = Tail(url);
     return tail ? [AW_ORIGIN @"/https/" stringByAppendingString:tail] : nil;
-}
-
-NSURL *AWTarget(NSString *path) {
-    if (![path hasPrefix:@"/https/"]) return nil;
-    NSURL *url = [NSURL URLWithString:[@"https://" stringByAppendingString:[path substringFromIndex:7]]];
-    NSString *tail = Tail(url);
-    return tail ? [NSURL URLWithString:[@"https://" stringByAppendingString:tail]] : nil;
 }

@@ -117,17 +117,10 @@ if ! command -v ldid >/dev/null 2>&1; then
   chmod 0755 "$HOME/.local/bin/ldid"
 fi
 
-python3 - "$cache_dir/mbedtls-3.6.8.tar.bz2" <<'PYHASH'
-import hashlib, sys
-if hashlib.sha256(open(sys.argv[1],'rb').read()).hexdigest() != 'bc54b818e87f49c0b3281dd85d24adaede0e63b4e822e3fbd49c005a38b9595b':
-    sys.exit('mbedTLS archive checksum mismatch')
-PYHASH
-export AIRVOICE_CACHE_DIR="$cache_dir"
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
 cp -R "$project/src" "$project/Resources" "$stage/"
 work="$stage/src"
-cp -R "$project/vendor" "$work/vendor"
 cd "$work"
 
 make clean >/dev/null 2>&1 || true
@@ -148,14 +141,6 @@ ldid -S "$tweak_dylib"
 mkdir -p "$project/dist"
 rm -f "$project/dist/${APP_NAME}.ipa" "$project/dist/${BUNDLE_ID}_${APP_VERSION}_iphoneos-arm.deb"
 
-# Resolve Mozilla CA bundle (from src/tls/cacert.pem or system fallback)
-cacert_src=""
-if [ -f "$work/tls/cacert.pem" ]; then
-  cacert_src="$work/tls/cacert.pem"
-elif [ -f "/etc/ssl/certs/ca-certificates.crt" ]; then
-  cacert_src="/etc/ssl/certs/ca-certificates.crt"
-fi
-
 # 1. Self-contained .ipa (strips .dSYM before ldid to prevent signing crash).
 mkdir -p "$work/Payload"
 cp -R "$app_bundle" "$work/Payload/${APP_NAME}.app"
@@ -170,9 +155,6 @@ cp "$daemon_bin" "$work/Payload/${APP_NAME}.app/daemon/$DAEMON_NAME"
 cp "$tweak_dylib" "$work/Payload/${APP_NAME}.app/daemon/${TWEAK_NAME}.dylib"
 cp "$work/tweak/TweakFilter.plist" "$work/Payload/${APP_NAME}.app/daemon/${TWEAK_NAME}.plist"
 cp "$work/daemon/LaunchDaemon.plist" "$work/Payload/${APP_NAME}.app/daemon/${DAEMON_LABEL}.plist"
-if [ -n "$cacert_src" ]; then
-  cp "$cacert_src" "$work/Payload/${APP_NAME}.app/daemon/cacert.pem"
-fi
 chmod 0755 "$work/Payload/${APP_NAME}.app/${APP_NAME}" "$work/Payload/${APP_NAME}.app/daemon/$DAEMON_NAME" "$work/Payload/${APP_NAME}.app/daemon/${TWEAK_NAME}.dylib"
 ldid -S "$work/Payload/${APP_NAME}.app/${APP_NAME}"
 
@@ -196,11 +178,6 @@ if command -v dpkg-deb >/dev/null 2>&1; then
   cp "$tweak_dylib" "$debroot/Library/MobileSubstrate/DynamicLibraries/${TWEAK_NAME}.dylib"
   cp "$work/tweak/TweakFilter.plist" "$debroot/Library/MobileSubstrate/DynamicLibraries/${TWEAK_NAME}.plist"
   cp "$work/daemon/LaunchDaemon.plist" "$debroot/Library/LaunchDaemons/${DAEMON_LABEL}.plist"
-  if [ -n "$cacert_src" ]; then
-    cp "$cacert_src" "$debroot${RUNTIME_DIR}/cacert.pem"
-    chmod 0644 "$debroot${RUNTIME_DIR}/cacert.pem"
-  fi
-
   chmod 0755 \
     "$debroot/DEBIAN" \
     "$debroot/usr/local/bin/$DAEMON_NAME" \

@@ -1,0 +1,22 @@
+{
+  "name": "AirWeb7",
+  "version": "1.0.0",
+  "description": "Local HTTPS reader for iOS 7 Safari",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "build": "npm run build:ios7",
+    "install:ios7": "node scripts/install-ios7.ts",
+    "install:usb": "node dist/install-ipa-deb.ts",
+    "build:ios7": "node scripts/build-ios7.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node tests/run.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "typescript": "^5.8.2"
+  }
+}

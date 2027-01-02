@@ -1,0 +1,48 @@
+name: AirWeb7
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm test
+      - if: runner.os != 'Windows'
+        run: bash tests/install.sh
+      - name: Test Safari routing and bypass
+        if: runner.os == 'macOS'
+        run: |
+          clang -fobjc-arc -framework Foundation -Isrc/shared -Isrc/safari tests/navigation.m src/safari/AWURLRouter.m -o /tmp/navigation
+          /tmp/navigation
+  ios7:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm run build:ios7
+      - run: bash tests/packages.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AirWeb7-ios7-arm64
+          path: |
+            dist/*.ipa
+            dist/*.deb
+            dist/install-ipa-deb.ts
+          if-no-files-found: error
